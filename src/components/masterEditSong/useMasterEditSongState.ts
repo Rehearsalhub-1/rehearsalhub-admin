@@ -256,6 +256,16 @@ export function useMasterEditSongState({
                 if (Array.isArray(fullSong.historyEntries) && fullSong.historyEntries.length > 0) {
                   historyManager.setHistoryEntries(prev => (prev.length > 0 ? prev : fullSong.historyEntries));
                 }
+                const fullCats: string[] = Array.isArray(fullSong.categories) && fullSong.categories.length > 0
+                  ? fullSong.categories
+                  : (Array.isArray((fullSong.audioUrls as any)?._categories) && (fullSong.audioUrls as any)._categories.length > 0
+                    ? (fullSong.audioUrls as any)._categories
+                    : (fullSong.category ? [fullSong.category] : []));
+                if (fullCats.length > 0) {
+                  const deduped = Array.from(new Set(fullCats.map((c: any) => String(c).trim()).filter(Boolean)));
+                  setCategories(deduped);
+                  setCategory(deduped[0] || '');
+                }
               }
             })
             .catch(() => {});
@@ -525,6 +535,10 @@ export function useMasterEditSongState({
             ...payload,
             id: response.data.id || payload.id,
             ...response.data,
+            categories: Array.isArray(response.data.categories) && response.data.categories.length > 0
+              ? response.data.categories
+              : payload.categories,
+            category: response.data.category || payload.category,
           }
         : payload;
 

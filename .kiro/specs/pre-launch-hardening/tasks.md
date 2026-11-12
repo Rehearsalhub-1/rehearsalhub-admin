@@ -370,7 +370,7 @@ sub-tasks that re-run the same tests on fixed code.
 
 ## Group 4 — Medium: Scalability & Performance
 
-- [ ] 20. Fix P-1 — Add pagination (limit=50 + loadMore) to `ActivityLogsScreen`, `MediaLibraryScreen`, `MasterLibraryScreen`
+- [x] 20. Fix P-1 — Add pagination (limit=50 + loadMore) to `ActivityLogsScreen`, `MediaLibraryScreen`, `MasterLibraryScreen`
   - Add `PAGE_SIZE = 50`, `page`, `hasMore` state to each screen/hook
   - Update `api.activityLogs.getAll`, media fetch, and `useMasterLibrary` to accept `?limit=50&page=N` query params
   - On response: if `newItems.length === PAGE_SIZE`, set `hasMore = true`; otherwise `hasMore = false`
@@ -379,7 +379,7 @@ sub-tasks that re-run the same tests on fixed code.
   - First page loads immediately on mount without requiring a "load more" trigger (Preservation 4.1.3)
   - _Requirements: 4.1.1, 4.1.2, 4.1.3_
 
-- [~] 21. Fix P-2 — Debounce `id='all'` WebSocket subscriptions in `useWebSocket.ts`
+- [x] 21. Fix P-2 — Debounce `id='all'` WebSocket subscriptions in `useWebSocket.ts`
   - Add `const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>()` at module level
   - Add `DEBOUNCE_MS = 300` constant
   - In `socket.onmessage`, for subscriptions where `id === 'all'`: wrap the handler call in a `debounceHandler(\`${resource}:all\`, ...)` that clears and resets the timer before invoking
@@ -387,7 +387,7 @@ sub-tasks that re-run the same tests on fixed code.
   - Ensure specific-ID events still update local state immediately (Preservation 4.2.3)
   - _Requirements: 4.2.1, 4.2.2, 4.2.3_
 
-- [~] 22. Fix P-4 — Fix `KeyboardAvoidingView behavior` on Android across all affected files
+- [ ] 22. Fix P-4 — Fix `KeyboardAvoidingView behavior` on Android across all affected files
   - Search codebase for `KeyboardAvoidingView` with `behavior="padding"` or `behavior='padding'`
   - In each occurrence, replace with `behavior={Platform.OS === 'ios' ? 'padding' : undefined}`
   - Ensure `Platform` is imported from `'react-native'` in each affected file
@@ -395,77 +395,77 @@ sub-tasks that re-run the same tests on fixed code.
   - iOS continues to use `'padding'` (Preservation 4.4.3)
   - _Requirements: 4.4.1, 4.4.2, 4.4.3_
 
-- [~] 23. Fix P-5 — Move `MediaLibraryScreen` load error to `ListEmptyComponent`
+- [ ] 23. Fix P-5 — Move `MediaLibraryScreen` load error to `ListEmptyComponent`
   - Add `const [loadError, setLoadError] = useState<string | null>(null)` if not already present from SF-3 work
   - Remove the error rendering branch from inside `renderItem`
   - Add `ListEmptyComponent` prop: when `loadError` is set render an error view (cloud-offline icon + message); otherwise render the existing empty state
   - _Requirements: 4.5.1, 4.5.2_
 
-- [~] 24. Fix P-6 — `ScheduleScreen handleMakeCurrent`: single `setPrograms` batch update
+- [ ] 24. Fix P-6 — `ScheduleScreen handleMakeCurrent`: single `setPrograms` batch update
   - Replace the `programs.forEach(p => upsertProgram(...))` loop with a single `setPrograms(prev => prev.map(p => ({ ...p, isCurrent: p.id === activeProgramId, ... })))`
   - The API call to `api.schedule.makeCurrent` remains a single call (unchanged)
   - Ensure `useSchedule.ts` exposes a `setPrograms` setter if it does not already; alternatively use a `bulkUpdatePrograms` helper
   - Add null guard for `activeProgram` consistent with C-3 fix (task 10)
   - _Requirements: 4.6.1, 4.6.2_
 
-- [~] 25. Fix P-7 — Add `estimatedItemSize` to `FlashList` in `MembersScreen`, `SubmittedSongsScreen`, `MasterLibraryScreen`
+- [ ] 25. Fix P-7 — Add `estimatedItemSize` to `FlashList` in `MembersScreen`, `SubmittedSongsScreen`, `MasterLibraryScreen`
   - `MembersScreen`: add `estimatedItemSize={72}` (member row: avatar + name + role)
   - `SubmittedSongsScreen`: add `estimatedItemSize={80}` (song list row)
   - `MasterLibraryScreen`: add `estimatedItemSize={68}` (song row: title + metadata)
   - _Requirements: 4.7.1, 4.7.2_
 
-- [~] 26. Fix P-8 — Replace `.map()-in-ScrollView` with `FlatList` in `AnalyticsScreen` and `ScheduleScreen`
+- [ ] 26. Fix P-8 — Replace `.map()-in-ScrollView` with `FlatList` in `AnalyticsScreen` and `ScheduleScreen`
   - `AnalyticsScreen`: replace `<ScrollView>{events.map(...)}</ScrollView>` with `<FlatList data={events} keyExtractor={e => e.id} renderItem={...} estimatedItemSize={56} />`
   - `ScheduleScreen`: replace the slot list `.map()`-in-`ScrollView` in the timetable tab with `FlatList` scoped to that tab's content
   - _Requirements: 4.8.1, 4.8.2_
 
-- [~] 27. Fix P-9 — Memoize `ZoneContext` value in `ZoneContext.tsx`
+- [ ] 27. Fix P-9 — Memoize `ZoneContext` value in `ZoneContext.tsx`
   - Wrap the object literal returned by `useZoneContext()` in `useMemo(() => ({ ... }), [session])`
   - Ensure all fields and methods are included inside the `useMemo`
   - `ZoneContext` consumers must still re-render when zone/church actually changes (Preservation 4.9.3)
   - _Requirements: 4.9.1, 4.9.2, 4.9.3_
 
-- [~] 28. Fix P-10 — Cap `eventCursors` Map at 500 entries with LRU eviction in `useWebSocket.ts`
+- [ ] 28. Fix P-10 — Cap `eventCursors` Map at 500 entries with LRU eviction in `useWebSocket.ts`
   - Add `MAX_CURSORS = 500` constant and `cursorAccessOrder: string[]` array at module level
   - Implement `setCursor(key, value)` helper: move existing key to end of access order on update; on insert when at capacity, `shift()` the oldest key from `cursorAccessOrder` and `delete` it from the Map
   - Replace all direct `eventCursors.set(...)` calls with `setCursor(...)`
   - _Requirements: 4.10.1, 4.10.2_
 
-- [~] 29. Checkpoint — Group 4 complete
+- [ ] 29. Checkpoint — Group 4 complete
   - Ensure no regressions from performance fixes, ask the user if questions arise
 
 ---
 
 ## Group 5 — Medium: Memory Leaks
 
-- [~] 30. Fix ML-1 — Add audio player cleanup `useEffect` to `SubmittedSongsScreen`
+- [ ] 30. Fix ML-1 — Add audio player cleanup `useEffect` to `SubmittedSongsScreen`
   - Add a `useEffect` with an empty dependency array that returns a cleanup function
   - Cleanup: if `soundRef.current` is set, call `.pause()`, `.remove()`, and set `soundRef.current = null`
   - Ensures no audio plays after navigation away from the screen
   - When no audio is playing on unmount, cleanup runs cleanly with no errors (Preservation 5.1.3)
   - _Requirements: 5.1.1, 5.1.2, 5.1.3_
 
-- [~] 31. Fix ML-2 — Add `toastTimer` `clearTimeout` to `MediaLibraryScreen` cleanup
+- [ ] 31. Fix ML-2 — Add `toastTimer` `clearTimeout` to `MediaLibraryScreen` cleanup
   - Add a `useEffect` with an empty dependency array that returns a cleanup function
   - Cleanup: if `toastTimer.current` is set, call `clearTimeout(toastTimer.current)` and set `toastTimer.current = null`
   - When toast completes before unmount, timer fires normally and ref is cleared (Preservation 5.2.3)
   - _Requirements: 5.2.1, 5.2.2, 5.2.3_
 
-- [~] 32. Checkpoint — Group 5 complete
+- [ ] 32. Checkpoint — Group 5 complete
   - Verify no setState-on-unmounted-component warnings after memory leak fixes
 
 ---
 
 ## Group 6 — Low: Dead Code
 
-- [~] 33. Fix DC-1 — Confirm no `useAdminResource` import sites, then delete the file
+- [ ] 33. Fix DC-1 — Confirm no `useAdminResource` import sites, then delete the file
   - Run a grep/search for `useAdminResource` across `src/**/*.tsx` and `src/**/*.ts`
   - If import sites are found: migrate each to the appropriate replacement hook per the table in design.md (Programs → `usePrograms`, Members → `useMembers`, Dashboard → `useDashboardData`, Attendance → `useAttendance`)
   - Once confirmed zero import sites: delete `src/hooks/useAdminResource.ts`
   - Verify migrated screens continue to display their data correctly (Preservation 6.1.3)
   - _Requirements: 6.1.1, 6.1.2, 6.1.3_
 
-- [~] 34. Fix DC-2 — Await `SecureStore.setItemAsync` in `adminStore.ts` `setMode` / `setChurch`
+- [ ] 34. Fix DC-2 — Await `SecureStore.setItemAsync` in `adminStore.ts` `setMode` / `setChurch`
   - Make `setMode` and `setChurch` `async`
   - Wrap `SecureStore.setItemAsync(...)` in a `try/catch`; on catch: `console.warn('[AdminStore] setMode/setChurch: SecureStore write failed:', err)` — non-fatal, proceed to update in-memory state
   - Remove `.catch(() => {})` fire-and-forget pattern
@@ -473,7 +473,7 @@ sub-tasks that re-run the same tests on fixed code.
   - When `SecureStore.setItemAsync` succeeds, session is persisted as before (Preservation 6.2.3)
   - _Requirements: 6.2.1, 6.2.2, 6.2.3_
 
-- [~] 35. Checkpoint — Group 6 complete
+- [ ] 35. Checkpoint — Group 6 complete
   - Ensure all Group 6 changes verified, ask the user if questions arise
 
 ---
@@ -482,7 +482,7 @@ sub-tasks that re-run the same tests on fixed code.
 
 Each god-file decomposition is a separate task. All refactors are pure moves of existing code — no user-visible behavior changes. All existing feature behaviors must continue to work after each refactor (Preservation 3.7.1, 3.7.2).
 
-- [~] 36. Decompose `MediaLibraryScreen.tsx` (2,847 lines) → `src/screens/mediaLibrary/`
+- [ ] 36. Decompose `MediaLibraryScreen.tsx` (2,847 lines) → `src/screens/mediaLibrary/`
   - Create directory `src/screens/mediaLibrary/`
   - Extract `useMediaLibrary.ts`: all fetch/mutation state, pagination, loadError, uploadFile, deleteMedia, toastTimer cleanup
   - Extract `MediaGridItem.tsx`: grid tile renderer
@@ -497,7 +497,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - No single extracted file should exceed 400 lines
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 37. Decompose `ProgramSongsScreen.tsx` (1,886 lines) → `src/screens/programSongs/`
+- [ ] 37. Decompose `ProgramSongsScreen.tsx` (1,886 lines) → `src/screens/programSongs/`
   - Create directory `src/screens/programSongs/`
   - Extract `useProgramSongs.ts`: fetch songs, optimistic add/remove/reorder, WS subscription, loading/refreshing state
   - Extract `SongDetailsModal.tsx`: view/edit a single song (~line 132)
@@ -510,7 +510,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/screens/ProgramSongsScreen.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 38. Decompose `ScheduleScreen.tsx` (1,827 lines) → `src/screens/schedule/`
+- [ ] 38. Decompose `ScheduleScreen.tsx` (1,827 lines) → `src/screens/schedule/`
   - Create directory `src/screens/schedule/`
   - Extract `ScheduleProgramPicker.tsx`: left-panel / top-bar list of programs with make-current, archive, delete actions
   - Extract `ScheduleTimetableView.tsx`: week/day tab grid with slot cards; receives `activeProgram`, `selectedWeekId`, `selectedDayId` as props
@@ -523,7 +523,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - `useSchedule.ts` hook already exists; import directly into coordinator
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 39. Decompose `ProgramsScreen.tsx` (1,628 lines) → `src/screens/programs/`
+- [ ] 39. Decompose `ProgramsScreen.tsx` (1,628 lines) → `src/screens/programs/`
   - Create directory `src/screens/programs/`
   - Re-export `usePrograms.ts` from `src/hooks/usePrograms.ts` for co-location (no duplication)
   - Extract `ProgramModal.tsx`: create/edit program form (~line 167, ~548 lines in current file)
@@ -535,7 +535,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/screens/ProgramsScreen.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 40. Decompose `AttendanceScreen.tsx` (1,437 lines) → `src/screens/attendance/`
+- [ ] 40. Decompose `AttendanceScreen.tsx` (1,437 lines) → `src/screens/attendance/`
   - Create directory `src/screens/attendance/`
   - Extract `AttendanceSessionControls.tsx`: open/close session toggle, current code QR display
   - Extract `AttendanceCheckInModal.tsx`: manual check-in form (name, QR scan input)
@@ -547,7 +547,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/screens/AttendanceScreen.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 41. Extract `BaseSongForm.tsx` and decompose `EditSongModal.tsx` → extend `src/components/editSong/`
+- [ ] 41. Extract `BaseSongForm.tsx` and decompose `EditSongModal.tsx` → extend `src/components/editSong/`
   - `src/components/editSong/` already exists with 8 files; extend it
   - Create `src/components/editSong/BaseSongForm.tsx`: shared ~70% of form fields and behavior common to `EditSongModal` and `MasterEditSongModal`; implement `BaseSongFormProps` interface as specified in design.md section 7.8
   - Create `src/components/editSong/index.tsx`: thin wrapper replacing `EditSongModal.tsx` root; composes `BaseSongForm` and passes `PraiseNightSong`-specific state (status, isActive, programId, rehearsalCount)
@@ -555,7 +555,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - All existing field types, validation rules, and submission flows must continue to work (Preservation 3.7.2)
   - _Requirements: 7.2.1, 7.2.2, 3.7.1, 3.7.2_
 
-- [~] 42. Decompose `MasterEditSongModal.tsx` (1,302 lines) → `src/components/masterEditSong/` composing `BaseSongForm`
+- [ ] 42. Decompose `MasterEditSongModal.tsx` (1,302 lines) → `src/components/masterEditSong/` composing `BaseSongForm`
   - Create directory `src/components/masterEditSong/`
   - `src/components/masterEditSong/index.tsx`: composes `BaseSongForm` (from task 41) and adds master-only sections via `extraContent` slot; passes master-specific state (isHQOnly, collectionsList)
   - Extract `MasterCollectionPicker.tsx`: inline collection/program picker with "New Collection" input (~80 lines, unique to master modal)
@@ -565,7 +565,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - All master modal fields, validation, and submission flows must continue to work (Preservation 3.7.2)
   - _Requirements: 7.2.1, 7.2.2, 3.7.1, 3.7.2_
 
-- [~] 43. Decompose `SubmissionReviewModal.tsx` (1,142 lines) → `src/components/submissionReview/`
+- [ ] 43. Decompose `SubmissionReviewModal.tsx` (1,142 lines) → `src/components/submissionReview/`
   - Create directory `src/components/submissionReview/`
   - Extract `SubmissionHeader.tsx`: song title, submitter name, date, status badge
   - Extract `SubmissionAudioPlayer.tsx`: audio playback bar for submitted audio track
@@ -577,7 +577,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/components/SubmissionReviewModal.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 44. Decompose `MemberManagementModal.tsx` (1,074 lines) → `src/components/memberManagement/`
+- [ ] 44. Decompose `MemberManagementModal.tsx` (1,074 lines) → `src/components/memberManagement/`
   - Create directory `src/components/memberManagement/`
   - Extract `MemberProfileHeader.tsx`: avatar, name, role badge, church tag
   - Extract `MemberRoleEditor.tsx`: role dropdown/picker with save button
@@ -588,7 +588,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/components/MemberManagementModal.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 45. Decompose `MembersScreen.tsx` (860 lines) → `src/screens/members/`
+- [ ] 45. Decompose `MembersScreen.tsx` (860 lines) → `src/screens/members/`
   - Create directory `src/screens/members/`
   - Extract `MemberSearchBar.tsx`: debounced search input + filter toggles
   - Extract `MemberListItem.tsx`: FlashList row (avatar, name, role, status dot)
@@ -599,7 +599,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
   - Make `src/screens/MembersScreen.tsx` a one-line re-export
   - _Requirements: 7.1.1, 7.1.2, 3.7.1_
 
-- [~] 46. Checkpoint — Group 7 complete
+- [ ] 46. Checkpoint — Group 7 complete
   - Run full app navigation smoke test
   - Verify all screens render and behave correctly after refactors
   - Confirm no file exceeds 400 lines in the extracted subdirectories
@@ -609,7 +609,7 @@ Each god-file decomposition is a separate task. All refactors are pure moves of 
 
 ## Final Checkpoint
 
-- [~] 47. Final validation — all groups complete
+- [ ] 47. Final validation — all groups complete
   - Re-run all Property 1 (Bug Condition) tests — all must PASS
   - Re-run all Property 2 (Preservation) tests — all must PASS
   - Run full app smoke test: sign-in → navigate all tabs → trigger key flows

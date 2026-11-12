@@ -25,6 +25,7 @@ export interface Member {
   canAnnotate?: boolean;
   canSeeArchive?: boolean;
   can_access_archive?: boolean;
+  adminScreens?: string[];
   hiddenFeatures?: Record<string, boolean>;
   pending_hq_approval?: boolean;
   created_at?: string;
@@ -128,6 +129,9 @@ function shapeRaw(u: any, churchName?: string): Member {
     canAnnotate: Boolean(u.canAnnotate || u.can_annotate),
     canSeeArchive: Boolean(u.canSeeArchive || u.canAccessArchive || u.can_access_archive),
     can_access_archive: Boolean(u.canSeeArchive || u.canAccessArchive || u.can_access_archive),
+    adminScreens: Array.isArray(u.adminScreens)
+      ? u.adminScreens
+      : (Array.isArray(userObj.adminScreens) ? userObj.adminScreens : []),
     hiddenFeatures: u.hiddenFeatures,
     pending_hq_approval: false,
     created_at: u.joinedAt || u.createdAt || u.created_at,

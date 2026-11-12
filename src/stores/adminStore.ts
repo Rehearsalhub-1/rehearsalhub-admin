@@ -15,6 +15,7 @@ export interface AdminSession {
   churches: Array<{ id: string; name: string }>;
   isHQ: boolean;
   isDualRole: boolean;
+  adminScreens?: string[];
 }
 
 function syncScopeFromSession(session: AdminSession | null) {
@@ -92,7 +93,11 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         const cached = await SecureStore.getItemAsync(SESSION_KEY);
         if (cached) {
           const s: AdminSession = JSON.parse(cached);
-          const restored: AdminSession = { ...s, churches: s.churches || (s.churchId ? [{ id: s.churchId, name: s.churchName || 'Church' }] : []) };
+          const restored: AdminSession = {
+            ...s,
+            churches: s.churches || (s.churchId ? [{ id: s.churchId, name: s.churchName || 'Church' }] : []),
+            adminScreens: Array.isArray(s.adminScreens) ? s.adminScreens : [],
+          };
           syncScopeFromSession(restored);
           set({ session: restored, isAuthenticated: true, loading: false });
           hasCachedSession = true;
@@ -233,6 +238,10 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
           raw.rawData?.church ||
           null;
 
+        const adminScreens: string[] = Array.isArray(raw.adminScreens)
+          ? raw.adminScreens
+          : (Array.isArray(raw.admin_screens) ? raw.admin_screens : []);
+
         const hasZoneRole =
           role === 'hq_admin' ||
           role === 'zone_admin' ||
@@ -241,7 +250,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
             return r === 'zone_admin' || r === 'zone_coordinator' || r === 'hq_admin' || r === 'admin' || r === 'super_admin';
           });
         const hasChurchRole = role === 'church_admin' || churches.length > 0;
-        const isDualRole = hasZoneRole && hasChurchRole;
+        const isDualRole = adminScreens.length > 0 ? false : (hasZoneRole && hasChurchRole);
 
         // Preserve previously picked mode for dual-role accounts
         const currentMode = get().session?.mode;
@@ -267,6 +276,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
           churches,
           isHQ,
           isDualRole,
+          adminScreens,
         };
 
         await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));

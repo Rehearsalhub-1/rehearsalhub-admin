@@ -102,6 +102,31 @@ export default function MemberListItem({
               <Text style={styles.roleTextSinger}>Singer</Text>
             </View>
           )}
+
+          {item.adminScreens && item.adminScreens.length > 0 && (
+            <View
+              style={{
+                paddingHorizontal: 6,
+                paddingVertical: 1.5,
+                borderRadius: 5,
+                backgroundColor: item.adminScreens.length === 1 ? '#eff6ff' : '#f5f3ff',
+                borderWidth: 1,
+                borderColor: item.adminScreens.length === 1 ? '#bfdbfe' : '#ddd6fe',
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: '800',
+                  color: item.adminScreens.length === 1 ? '#1d4ed8' : '#6d28d9',
+                }}
+              >
+                {item.adminScreens.length === 1
+                  ? `${item.adminScreens[0].replace('_', ' ').toUpperCase()} ONLY`
+                  : `${item.adminScreens.length} SCREENS`}
+              </Text>
+            </View>
+          )}
         </View>
 
         {item.email ? (

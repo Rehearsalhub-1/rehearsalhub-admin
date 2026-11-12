@@ -112,6 +112,9 @@ export function ProgramsScreen({ navigation }: any) {
         stage: nextStage,
         isActive: isOngoing,
         isArchived,
+        ...(isChurchMode && activeChurch?.id
+          ? { groupId: activeChurch.id, subGroupId: activeChurch.id, scope: 'subgroup' }
+          : {}),
       };
       const res = await api.programs.update(program.id, payload).catch(() => null);
       const updated = res?.data ? { ...program, ...res.data, ...payload } : { ...program, ...payload };
@@ -121,7 +124,7 @@ export function ProgramsScreen({ navigation }: any) {
         `"${program.name}" is now ${isArchived ? 'archived' : (isOngoing ? 'ongoing / active' : nextStage)}.`
       );
     },
-    [upsertProgram]
+    [upsertProgram, isChurchMode, activeChurch?.id]
   );
 
   const handleOpenMenu = useCallback(

@@ -66,7 +66,8 @@ export default function LoginScreen({ navigation }: Props) {
       await api.auth.storeTokens(accessToken, refreshToken, user.id);
       await refreshUser();
       const currentSession = useAdminStore.getState().session;
-      const needsPicker = Boolean(currentSession?.isDualRole || (currentSession?.churches?.length || 0) > 1);
+      const isRestrictedSingle = Boolean(currentSession?.adminScreens && currentSession.adminScreens.length === 1);
+      const needsPicker = !isRestrictedSingle && Boolean(currentSession?.isDualRole || (currentSession?.churches?.length || 0) > 1);
       navigation.replace(needsPicker ? 'ModePicker' : 'MainTabs');
     } catch (error: any) {
       if (error instanceof SessionExpiredError) {

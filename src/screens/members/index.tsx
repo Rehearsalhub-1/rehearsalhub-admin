@@ -277,6 +277,7 @@ export default function MembersScreen() {
     phone: string;
     designation: string;
     role?: Member['role'];
+    adminScreens?: string[];
   }) => {
     if (!selectedEditMember) return;
     setEditMemberLoading(true);
@@ -290,6 +291,7 @@ export default function MembersScreen() {
         phone: updated.phone,
         designation: updated.designation,
         role: updated.role || selectedEditMember.role,
+        adminScreens: updated.adminScreens || [],
       });
 
       await api.members.updateProfile(selectedEditMember.id, {
@@ -298,6 +300,7 @@ export default function MembersScreen() {
         phone: updated.phone,
         voicePart: updated.designation,
         designation: updated.designation,
+        adminScreens: updated.adminScreens || [],
         ...(updated.role ? { role: updated.role } : {}),
       });
 

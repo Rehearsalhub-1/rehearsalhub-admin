@@ -150,8 +150,14 @@ export default function ProgramModal({
       }
 
       if (editingProgram) {
-        const res = await api.programs.update(editingProgram.id, payload).catch(() => null);
-        const updated = res?.data ? { ...editingProgram, ...res.data, ...payload } : { ...editingProgram, ...payload };
+        const updatePayload = {
+          ...payload,
+          ...(isChurchMode && activeChurchId
+            ? { groupId: editingProgram.groupId || activeChurchId, subGroupId: editingProgram.groupId || activeChurchId, scope: 'subgroup' }
+            : {}),
+        };
+        const res = await api.programs.update(editingProgram.id, updatePayload).catch(() => null);
+        const updated = res?.data ? { ...editingProgram, ...res.data, ...updatePayload } : { ...editingProgram, ...updatePayload };
         onSaved(updated);
       } else {
         const createPayload = {

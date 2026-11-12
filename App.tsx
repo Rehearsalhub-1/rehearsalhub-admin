@@ -34,7 +34,8 @@ const NavTheme = {
 function AuthGate() {
   useOTAUpdates();
   const { loading, isAdmin, session } = useAuth();
-  const needsScopeSelection = Boolean(session?.isDualRole || (session?.churches?.length || 0) > 1);
+  const isRestrictedSingle = Boolean(session?.adminScreens && session.adminScreens.length === 1);
+  const needsScopeSelection = !isRestrictedSingle && Boolean(session?.isDualRole || (session?.churches?.length || 0) > 1);
   const appState = useRef(AppState.currentState);
 
   useEffect(() => {

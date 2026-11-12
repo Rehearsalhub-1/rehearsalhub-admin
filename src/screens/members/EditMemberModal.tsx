@@ -8,10 +8,28 @@ interface EditMemberModalProps {
   visible: boolean;
   member: Member | null;
   onClose: () => void;
-  onSave: (updated: { firstName: string; lastName: string; phone: string; designation: string; role?: Member['role'] }) => Promise<void>;
+  onSave: (updated: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    designation: string;
+    role?: Member['role'];
+    adminScreens?: string[];
+  }) => Promise<void>;
   loading: boolean;
   isChurchMode?: boolean;
 }
+
+const AVAILABLE_SCREENS = [
+  { id: 'attendance', label: 'Attendance', desc: 'Clock-in, scanner & QR codes', icon: 'calendar-number' },
+  { id: 'programs', label: 'Programs', desc: 'Setlists, songs & running order', icon: 'musical-notes' },
+  { id: 'schedule', label: 'Schedule', desc: 'Rehearsal timetable & calendar', icon: 'calendar' },
+  { id: 'submitted_songs', label: 'Submissions', desc: 'Review singer song submissions', icon: 'file-tray-full' },
+  { id: 'members', label: 'Members', desc: 'Choir directory & feature passes', icon: 'people' },
+  { id: 'notifications', label: 'Broadcasts', desc: 'Push notifications & announcements', icon: 'notifications' },
+  { id: 'churches', label: 'Churches', desc: 'Manage church choir groups', icon: 'business' },
+  { id: 'geofence', label: 'Geofence', desc: 'Location radius & coordinates', icon: 'navigate' },
+] as const;
 
 export default function EditMemberModal({
   visible,
@@ -26,6 +44,7 @@ export default function EditMemberModal({
   const [phone, setPhone] = useState('');
   const [designation, setDesignation] = useState('');
   const [role, setRole] = useState<Member['role']>('member');
+  const [adminScreens, setAdminScreens] = useState<string[]>([]);
 
   useEffect(() => {
     if (member) {
@@ -34,6 +53,10 @@ export default function EditMemberModal({
       setPhone(member.phone || '');
       setDesignation(member.designation || '');
       setRole(member.role || 'member');
+      const screens = Array.isArray(member.adminScreens)
+        ? member.adminScreens
+        : (Array.isArray((member as any)?.admin_screens) ? (member as any)?.admin_screens : []);
+      setAdminScreens(screens);
     }
   }, [member]);
 
@@ -43,6 +66,16 @@ export default function EditMemberModal({
     (member as any)?.hasHqAccess === true ||
     (member as any)?.has_hq_access === true;
 
+  const toggleScreen = (screenId: string) => {
+    setAdminScreens((prev) =>
+      prev.includes(screenId) ? prev.filter((s) => s !== screenId) : [...prev, screenId]
+    );
+  };
+
+  const handlePreset = (screens: string[]) => {
+    setAdminScreens(screens);
+  };
+
   const handleSubmit = () => {
     onSave({
       firstName: firstName.trim(),
@@ -50,13 +83,16 @@ export default function EditMemberModal({
       phone: phone.trim(),
       designation: designation.trim(),
       role: isTargetHq ? 'hq_admin' : role,
+      adminScreens,
     });
   };
+
+  const selectedCount = adminScreens.length;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalBackdrop}>
-        <View style={[styles.modalCard, { maxHeight: '90%' }]}>
+        <View style={[styles.modalCard, { maxHeight: '92%' }]}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Edit Member Profile</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -65,7 +101,7 @@ export default function EditMemberModal({
           </View>
 
           <Text style={styles.modalDescription}>
-            Update this singer's name and details. Changes will reflect in attendance and directories immediately.
+            Update profile details or grant granular admin screen access without hardcoding or giving full permissions.
           </Text>
 
           <ScrollView showsVerticalScrollIndicator={false} style={{ marginBottom: 8 }}>
@@ -109,8 +145,9 @@ export default function EditMemberModal({
               autoCapitalize="words"
             />
 
+            {/* MEMBER ROLE */}
             {isTargetHq ? (
-              <View style={{ marginBottom: 12, padding: 12, borderRadius: 10, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe' }}>
+              <View style={{ marginBottom: 14, padding: 12, borderRadius: 10, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                   <Ionicons name="shield-checkmark" size={16} color="#7c3aed" />
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#6d28d9' }}>HQ Administrator</Text>
@@ -120,9 +157,9 @@ export default function EditMemberModal({
                 </Text>
               </View>
             ) : (
-              <>
+              <View style={{ marginBottom: 14 }}>
                 <Text style={{ fontSize: 11, fontWeight: '700', color: '#64748b', marginBottom: 6 }}>MEMBER ROLE</Text>
-                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
                   {(
                     isChurchMode
                       ? [
@@ -167,8 +204,183 @@ export default function EditMemberModal({
                     );
                   })}
                 </View>
-              </>
+              </View>
             )}
+
+            {/* GRANULAR SCREEN PERMISSIONS */}
+            <View style={{ marginTop: 4, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Ionicons name="key" size={15} color="#7c3aed" />
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#0f172a' }}>ADMIN SCREEN ACCESS</Text>
+                </View>
+                {selectedCount > 0 && (
+                  <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: selectedCount === 1 ? '#eff6ff' : '#f5f3ff', borderWidth: 1, borderColor: selectedCount === 1 ? '#bfdbfe' : '#ddd6fe' }}>
+                    <Text style={{ fontSize: 10, fontWeight: '800', color: selectedCount === 1 ? '#1d4ed8' : '#7c3aed' }}>
+                      {selectedCount === 1 ? '1 SCREEN (SINGLE MODE)' : `${selectedCount} SCREENS`}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <Text style={{ fontSize: 11, color: '#64748b', lineHeight: 16, marginBottom: 10 }}>
+                Allow this singer to sign into the Admin app with access <Text style={{ fontWeight: '700', color: '#334155' }}>restricted to only the selected screens</Text>.
+              </Text>
+
+              {/* Quick Presets */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                <TouchableOpacity
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                    borderRadius: 6,
+                    backgroundColor: selectedCount === 1 && adminScreens.includes('attendance') ? '#dbeafe' : '#ffffff',
+                    borderWidth: 1,
+                    borderColor: selectedCount === 1 && adminScreens.includes('attendance') ? '#3b82f6' : '#cbd5e1',
+                  }}
+                  onPress={() => handlePreset(['attendance'])}
+                  activeOpacity={0.7}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: selectedCount === 1 && adminScreens.includes('attendance') ? '#1d4ed8' : '#475569' }}>
+                    🎯 Attendance Only
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                    borderRadius: 6,
+                    backgroundColor: selectedCount === 1 && adminScreens.includes('schedule') ? '#dbeafe' : '#ffffff',
+                    borderWidth: 1,
+                    borderColor: selectedCount === 1 && adminScreens.includes('schedule') ? '#3b82f6' : '#cbd5e1',
+                  }}
+                  onPress={() => handlePreset(['schedule'])}
+                  activeOpacity={0.7}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: selectedCount === 1 && adminScreens.includes('schedule') ? '#1d4ed8' : '#475569' }}>
+                    📅 Schedule Only
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                    borderRadius: 6,
+                    backgroundColor: selectedCount === 1 && adminScreens.includes('programs') ? '#dbeafe' : '#ffffff',
+                    borderWidth: 1,
+                    borderColor: selectedCount === 1 && adminScreens.includes('programs') ? '#3b82f6' : '#cbd5e1',
+                  }}
+                  onPress={() => handlePreset(['programs'])}
+                  activeOpacity={0.7}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: selectedCount === 1 && adminScreens.includes('programs') ? '#1d4ed8' : '#475569' }}>
+                    🎵 Programs Only
+                  </Text>
+                </TouchableOpacity>
+
+                {selectedCount > 0 && (
+                  <TouchableOpacity
+                    style={{
+                      paddingHorizontal: 8,
+                      paddingVertical: 5,
+                      borderRadius: 6,
+                      backgroundColor: '#fef2f2',
+                      borderWidth: 1,
+                      borderColor: '#fca5a5',
+                    }}
+                    onPress={() => handlePreset([])}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#dc2626' }}>
+                      Clear (Role Default)
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* Screen Checkboxes */}
+              <View style={{ gap: 6 }}>
+                {AVAILABLE_SCREENS.map((sc) => {
+                  const isChecked = adminScreens.includes(sc.id);
+                  return (
+                    <TouchableOpacity
+                      key={sc.id}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        paddingHorizontal: 10,
+                        paddingVertical: 8,
+                        borderRadius: 8,
+                        backgroundColor: isChecked ? '#ffffff' : '#f1f5f9',
+                        borderWidth: 1,
+                        borderColor: isChecked ? '#7c3aed' : '#e2e8f0',
+                      }}
+                      onPress={() => toggleScreen(sc.id)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                        <Ionicons
+                          name={sc.icon as any}
+                          size={16}
+                          color={isChecked ? '#7c3aed' : '#94a3b8'}
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ fontSize: 12, fontWeight: '700', color: isChecked ? '#0f172a' : '#475569' }}>
+                            {sc.label}
+                          </Text>
+                          <Text style={{ fontSize: 10, color: '#94a3b8' }} numberOfLines={1}>
+                            {sc.desc}
+                          </Text>
+                        </View>
+                      </View>
+                      <View
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: 6,
+                          backgroundColor: isChecked ? '#7c3aed' : '#ffffff',
+                          borderWidth: 1,
+                          borderColor: isChecked ? '#7c3aed' : '#cbd5e1',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {isChecked && <Ionicons name="checkmark" size={14} color="#ffffff" />}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Helpful Mode Explanation */}
+              <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#e2e8f0' }}>
+                {selectedCount === 1 ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Ionicons name="flash" size={13} color="#2563eb" />
+                    <Text style={{ fontSize: 11, color: '#1d4ed8', fontWeight: '600', flex: 1 }}>
+                      Single Screen Mode: Singer launches directly into this screen with zero bottom tabs or distractions.
+                    </Text>
+                  </View>
+                ) : selectedCount > 1 ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Ionicons name="lock-closed" size={13} color="#7c3aed" />
+                    <Text style={{ fontSize: 11, color: '#6d28d9', fontWeight: '600', flex: 1 }}>
+                      Restricted Mode: Singer tab bar will strictly show only these {selectedCount} screens.
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Ionicons name="globe-outline" size={13} color="#64748b" />
+                    <Text style={{ fontSize: 11, color: '#64748b', flex: 1 }}>
+                      Standard Role Access: Permissions follow the Member Role above.
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
           </ScrollView>
 
           <View style={styles.modalActionsRow}>
