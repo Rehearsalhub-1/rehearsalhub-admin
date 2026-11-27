@@ -6,6 +6,7 @@ interface UseSongAudioPlayerProps {
   setSongImageUrl: (url: string) => void;
   setSongAudioFile: (url: string) => void;
   setCoordinatorAudioUrl: (url: string) => void;
+  setConductorDocUrl?: (url: string) => void;
   setAudioUrls: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
@@ -13,6 +14,7 @@ export function useSongAudioPlayer({
   setSongImageUrl,
   setSongAudioFile,
   setCoordinatorAudioUrl,
+  setConductorDocUrl,
   setAudioUrls,
 }: UseSongAudioPlayerProps) {
   const soundRef = useRef<AudioPlayer | null>(null);
@@ -21,7 +23,7 @@ export function useSongAudioPlayer({
 
   const [showMediaModal, setShowMediaModal] = useState(false);
   const [mediaTarget, setMediaTarget] = useState<string | null>(null);
-  const [mediaType, setMediaType] = useState<'audio' | 'image'>('audio');
+  const [mediaType, setMediaType] = useState<'audio' | 'image' | 'document'>('audio');
 
   const stopAudio = useCallback(async () => {
     try {
@@ -69,7 +71,7 @@ export function useSongAudioPlayer({
     }
   };
 
-  const handleOpenMediaSelector = (part: string, type: 'audio' | 'image' = 'audio') => {
+  const handleOpenMediaSelector = (part: string, type: 'audio' | 'image' | 'document' = 'audio') => {
     setMediaTarget(part);
     setMediaType(type);
     setShowMediaModal(true);
@@ -80,6 +82,7 @@ export function useSongAudioPlayer({
     if (mediaTarget === 'image') setSongImageUrl(url);
     else if (mediaTarget === 'mainAudio' || mediaTarget === 'audio') setSongAudioFile(url);
     else if (mediaTarget === 'commentAudio') setCoordinatorAudioUrl(url);
+    else if (mediaTarget === 'conductorDoc') setConductorDocUrl?.(url);
     else setAudioUrls(prev => ({ ...prev, [mediaTarget]: url }));
     setShowMediaModal(false);
     setMediaTarget(null);

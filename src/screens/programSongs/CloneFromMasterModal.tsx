@@ -90,6 +90,7 @@ export default function CloneFromMasterModal({
         solfas: masterSong.solfas || masterSong.solfa || '',
         solfa: masterSong.solfa || masterSong.solfas || '',
         notation: masterSong.notation || '',
+        conductorDocUrl: masterSong.conductorDocUrl || (masterSong.audioUrls as any)?._conductorDocUrl || '',
         audioFile: masterSong.audioFile || masterSong.audioUrl || '',
         audioUrl: masterSong.audioUrl || masterSong.audioFile || '',
         audioUrls: masterAudioUrls,

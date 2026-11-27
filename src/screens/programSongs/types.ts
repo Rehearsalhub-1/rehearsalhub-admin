@@ -9,6 +9,7 @@ export interface PraiseSong {
   category?: string;
   categories?: string[];
   conductorGuide?: string;
+  conductorDocUrl?: string;
   lyrics?: string;
   solfa?: string;
   solfas?: string;
@@ -42,6 +43,7 @@ export interface MasterSong {
   leadSinger?: string;
   conductor?: string;
   conductorGuide?: string;
+  conductorDocUrl?: string;
   key?: string;
   tempo?: string;
   category?: string;

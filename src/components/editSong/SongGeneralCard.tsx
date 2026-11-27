@@ -104,7 +104,7 @@ export default function SongGeneralCard(props: SongGeneralCardProps) {
                     <TouchableOpacity
                       key={k}
                       style={[styles.keyChip, isSelected && styles.keyChipActive]}
-                      onPress={() => setSongKey(k)}
+                      onPress={() => setSongKey(isSelected ? '' : k)}
                       activeOpacity={0.75}
                     >
                       <Text style={[styles.keyChipText, isSelected && styles.keyChipTextActive]}>
@@ -177,7 +177,7 @@ export default function SongGeneralCard(props: SongGeneralCardProps) {
                     <TouchableOpacity
                       key={k}
                       style={[styles.keyChip, isSelected && styles.keyChipActive]}
-                      onPress={() => setSongKey(k)}
+                      onPress={() => setSongKey(isSelected ? '' : k)}
                       activeOpacity={0.75}
                     >
                       <Text style={[styles.keyChipText, isSelected && styles.keyChipTextActive]}>

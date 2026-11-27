@@ -34,6 +34,7 @@ export interface MasterSong {
   tempo?: string;
   conductor?: string;
   conductorGuide?: string;
+  conductorDocUrl?: string;
   leadKeyboardist?: string;
   leadGuitarist?: string;
   bassGuitarist?: string;

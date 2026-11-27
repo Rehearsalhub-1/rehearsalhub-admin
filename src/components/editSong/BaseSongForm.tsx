@@ -37,7 +37,7 @@ export interface BaseSongFormProps {
   setIsHQOnly: (val: boolean) => void;
   songImageUrl: string;
   setSongImageUrl: (val: string) => void;
-  handleOpenMediaSelector: (target: string, type: 'audio' | 'image') => void;
+  handleOpenMediaSelector: (target: string, type?: 'audio' | 'image' | 'document') => void;
   songKey: string;
   setSongKey: (val: string) => void;
   songTempo: string;
@@ -87,6 +87,8 @@ export interface BaseSongFormProps {
   setSongSolfas: (val: string) => void;
   songNotation: string;
   setSongNotation: (val: string) => void;
+  conductorDocUrl: string;
+  setConductorDocUrl: (val: string) => void;
 
   // Comments
   coordinatorComment: string;

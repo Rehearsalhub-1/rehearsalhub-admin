@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, ActivityIndicator, AppState, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -39,6 +40,7 @@ function AuthGate() {
   const appState = useRef(AppState.currentState);
 
   useEffect(() => {
+    Ionicons.loadFont().catch(() => {});
     const sub = AppState.addEventListener('change', nextState => {
       appState.current = nextState;
     });

@@ -178,6 +178,8 @@ function MainTabs() {
   const getInitialRoute = () => {
     if (adminScreens.includes('attendance')) return 'AttendanceTab';
     if (adminScreens.includes('programs')) return 'ProgramsTab';
+    if (adminScreens.includes('master_library')) return 'MasterLibraryTab';
+    if (adminScreens.includes('media')) return 'MediaTab';
     if (adminScreens.includes('schedule')) return 'ScheduleTab';
     if (adminScreens.includes('submitted_songs')) return 'SubmittedSongsTab';
     if (adminScreens.includes('members')) return 'MembersTab';
@@ -230,6 +232,32 @@ function MainTabs() {
               tabBarLabel: 'Programs',
               tabBarIcon: ({ color, size, focused }) => (
                 <Ionicons name={focused ? 'musical-notes' : 'musical-notes-outline'} size={size || 22} color={color} />
+              ),
+            }}
+          />
+        )}
+
+        {adminScreens.includes('master_library') && (
+          <Tab.Screen
+            name="MasterLibraryTab"
+            component={SafeMasterLibraryScreen}
+            options={{
+              tabBarLabel: 'Master Lib',
+              tabBarIcon: ({ color, size, focused }) => (
+                <Ionicons name={focused ? 'library' : 'library-outline'} size={size || 22} color={color} />
+              ),
+            }}
+          />
+        )}
+
+        {adminScreens.includes('media') && (
+          <Tab.Screen
+            name="MediaTab"
+            component={SafeMediaLibraryScreen}
+            options={{
+              tabBarLabel: 'Media',
+              tabBarIcon: ({ color, size, focused }) => (
+                <Ionicons name={focused ? 'film' : 'film-outline'} size={size || 22} color={color} />
               ),
             }}
           />

@@ -127,7 +127,7 @@ export default function EditSongModal(props: EditSongModalProps) {
                   <Text style={[styles.tabItemText, isActive && styles.tabItemTextActive]} numberOfLines={1}>
                     {tab.label}
                   </Text>
-                  {tab.id === 'lyrics' && (state.songLyrics.trim().length > 0 || state.songSolfas.trim().length > 0) && (
+                  {tab.id === 'lyrics' && (state.songLyrics.trim().length > 0 || state.songSolfas.trim().length > 0 || state.conductorDocUrl.trim().length > 0) && (
                     <View style={[styles.tabBadgeDot, isActive && styles.tabBadgeDotActive]} />
                   )}
                   {tab.id === 'audio' && Object.values(state.audioUrls || {}).filter(Boolean).length > 0 && (
@@ -262,7 +262,13 @@ export default function EditSongModal(props: EditSongModalProps) {
           visible={state.showMediaModal}
           onClose={() => { state.setShowMediaModal(false); }}
           allowedType={state.mediaType}
-          title={state.mediaType === 'image' ? 'Select Song Artwork' : 'Select Audio File'}
+          title={
+            state.mediaType === 'image'
+              ? 'Select Song Artwork'
+              : state.mediaType === 'document'
+              ? "Select or Upload Conductor's Guide Document"
+              : 'Select Audio File'
+          }
           onSelect={state.handleMediaSelected}
         />
 

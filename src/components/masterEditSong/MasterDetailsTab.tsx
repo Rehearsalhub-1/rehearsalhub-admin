@@ -117,7 +117,7 @@ export default function MasterDetailsTab({
                 <TouchableOpacity
                   key={k}
                   style={[styles.keyChip, isSelected && styles.keyChipActive]}
-                  onPress={() => setKeyVal(k)}
+                  onPress={() => setKeyVal(isSelected ? '' : k)}
                   activeOpacity={0.75}
                 >
                   <Text style={[styles.keyChipText, isSelected && styles.keyChipTextActive]}>

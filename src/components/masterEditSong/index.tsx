@@ -43,7 +43,7 @@ export default function MasterEditSongModal({
 
   const isEditing = !state.isCreate && Boolean(song?.id);
   const audioStemsCount = Object.values(state.audioUrls || {}).filter(Boolean).length;
-  const hasLyricsContent = state.lyrics.trim().length > 0 || state.solfa.trim().length > 0;
+  const hasLyricsContent = state.lyrics.trim().length > 0 || state.solfa.trim().length > 0 || state.conductorDocUrl.trim().length > 0;
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -222,6 +222,12 @@ export default function MasterEditSongModal({
                 setLyricsSelection={state.setLyricsSelection}
                 solfa={state.solfa}
                 setSolfa={state.setSolfa}
+                conductorDocUrl={state.conductorDocUrl}
+                setConductorDocUrl={state.setConductorDocUrl}
+                onPickDocument={() => {
+                  state.setMediaTarget('conductorDoc');
+                  state.setMediaModalVisible(true);
+                }}
                 history={state.history}
                 setHistory={state.setHistory}
                 onOpenHistory={() => state.historyManager.setShowHistoryList(true)}
@@ -288,11 +294,25 @@ export default function MasterEditSongModal({
             state.setMediaModalVisible(false);
             state.setMediaTarget(null);
           }}
-          allowedType={state.mediaTarget === 'image' ? 'image' : 'audio'}
-          title={state.mediaTarget === 'image' ? 'Select Cover Artwork' : `Select ${state.mediaTarget} Audio`}
+          allowedType={
+            state.mediaTarget === 'image'
+              ? 'image'
+              : state.mediaTarget === 'conductorDoc'
+              ? 'document'
+              : 'audio'
+          }
+          title={
+            state.mediaTarget === 'image'
+              ? 'Select Cover Artwork'
+              : state.mediaTarget === 'conductorDoc'
+              ? "Select or Upload Conductor's Guide Document"
+              : `Select ${state.mediaTarget} Audio`
+          }
           onSelect={url => {
             if (state.mediaTarget === 'image') {
               state.setImageUrl(url);
+            } else if (state.mediaTarget === 'conductorDoc') {
+              state.setConductorDocUrl(url);
             } else if (state.mediaTarget) {
               state.setAudioUrls(prev => ({ ...prev, [state.mediaTarget!]: url }));
             }

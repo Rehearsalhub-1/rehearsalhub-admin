@@ -12,6 +12,7 @@ export interface PraiseNightSong {
   solfa?: string;
   solfas?: string;
   notation?: string;
+  conductorDocUrl?: string;
   rehearsalCount?: number;
   imageUrl?: string;
   audioFile?: string;

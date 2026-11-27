@@ -351,9 +351,16 @@ export function useProgramSongs(initialProgram: Program) {
         solfas: updated.solfas || updated.solfa,
         solfa: updated.solfas || updated.solfa,
         notation: updated.notation,
+        conductorDocUrl: (updated as any).conductorDocUrl,
         imageUrl: normalizedImageUrl,
         audioFile: updated.audioFile || updated.audioUrl,
-        audioUrls: { ...updated.audioUrls, _customParts: (updated as any).customParts },
+        audioUrls: {
+          ...updated.audioUrls,
+          _customParts: (updated as any).customParts,
+          ...((updated as any).conductorDocUrl !== undefined
+            ? { _conductorDocUrl: (updated as any).conductorDocUrl }
+            : {}),
+        },
         customParts: (updated as any).customParts,
         leadKeyboardist: updated.leadKeyboardist,
         leadGuitarist: updated.leadGuitarist,

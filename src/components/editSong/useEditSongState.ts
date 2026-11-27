@@ -93,6 +93,7 @@ export function useEditSongState({
   const [lyricsSelection, setLyricsSelection] = useState({ start: 0, end: 0 });
   const [songSolfas, setSongSolfas] = useState('');
   const [songNotation, setSongNotation] = useState('');
+  const [conductorDocUrl, setConductorDocUrl] = useState('');
   const [coordinatorComment, setCoordinatorComment] = useState('');
   const [coordinatorAudioUrl, setCoordinatorAudioUrl] = useState('');
 
@@ -128,6 +129,7 @@ export function useEditSongState({
     setSongImageUrl,
     setSongAudioFile,
     setCoordinatorAudioUrl,
+    setConductorDocUrl,
     setAudioUrls,
   });
 
@@ -215,6 +217,11 @@ export function useEditSongState({
       setSongLyrics(htmlToEditorText(song.lyrics));
       setSongSolfas(htmlToEditorText(song.solfas || song.solfa));
       setSongNotation(htmlToEditorText(song.notation));
+      setConductorDocUrl(
+        song.conductorDocUrl ||
+        (song.audioUrls as any)?._conductorDocUrl ||
+        ''
+      );
 
       let commentText =
         (typeof song.history === 'string' && song.history) ||
@@ -286,6 +293,7 @@ export function useEditSongState({
       setSongLyrics('');
       setSongSolfas('');
       setSongNotation('');
+      setConductorDocUrl('');
       setCoordinatorComment('');
       setCoordinatorAudioUrl('');
       historyManager.setHistoryEntries([]);
@@ -409,10 +417,15 @@ export function useEditSongState({
       solfas: editorTextToHtml(songSolfas),
       solfa: editorTextToHtml(songSolfas),
       notation: editorTextToHtml(songNotation),
+      conductorDocUrl: conductorDocUrl.trim(),
       rehearsalCount: rehearsalCount,
       audioFile: songAudioFile.trim(),
       audioUrl: songAudioFile.trim(),
-      audioUrls: { ...audioUrls, _customParts: customParts } as any,
+      audioUrls: {
+        ...audioUrls,
+        _customParts: customParts,
+        _conductorDocUrl: conductorDocUrl.trim(),
+      } as any,
       customParts: customParts,
       imageUrl: normalizedImageUrl,
       coordinatorComment: cleanComment,
@@ -502,6 +515,7 @@ export function useEditSongState({
     showFullscreenLyrics, setShowFullscreenLyrics,
     songSolfas, setSongSolfas,
     songNotation, setSongNotation,
+    conductorDocUrl, setConductorDocUrl,
     coordinatorComment, setCoordinatorComment,
     coordinatorAudioUrl, setCoordinatorAudioUrl,
     activeTab, setActiveTab,

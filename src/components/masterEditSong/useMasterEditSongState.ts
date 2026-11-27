@@ -92,6 +92,7 @@ export function useMasterEditSongState({
   const [lyrics, setLyrics] = useState('');
   const [lyricsSelection, setLyricsSelection] = useState({ start: 0, end: 0 });
   const [solfa, setSolfa] = useState('');
+  const [conductorDocUrl, setConductorDocUrl] = useState('');
   const [history, setHistory] = useState('');
 
   // Song Revision History Manager
@@ -221,6 +222,11 @@ export function useMasterEditSongState({
         setIsHidden(isSongHqOnly);
         setLyrics(htmlToEditorText(song.lyrics || ''));
         setSolfa(htmlToEditorText(song.solfas || song.solfa || song.conductorGuide || ''));
+        setConductorDocUrl(
+          song.conductorDocUrl ||
+          (song.audioUrls as any)?._conductorDocUrl ||
+          ''
+        );
         
         const initialHistory = resolveSongHistoryText(song);
         setHistory(initialHistory);
@@ -249,6 +255,10 @@ export function useMasterEditSongState({
                 const solfaSource = fullSong.solfas || fullSong.solfa || fullSong.conductorGuide;
                 if (solfaSource && typeof solfaSource === 'string') {
                   setSolfa(prev => (prev.trim() ? prev : htmlToEditorText(solfaSource)));
+                }
+                const docUrlSource = fullSong.conductorDocUrl || (fullSong.audioUrls as any)?._conductorDocUrl;
+                if (docUrlSource && typeof docUrlSource === 'string') {
+                  setConductorDocUrl(prev => (prev.trim() ? prev : docUrlSource));
                 }
                 if (Array.isArray(fullSong.history) && fullSong.history.length > 0) {
                   historyManager.setHistoryEntries(prev => (prev.length > 0 ? prev : fullSong.history));
@@ -341,8 +351,8 @@ export function useMasterEditSongState({
         setTitle('');
         setWriter('Loveworld Singers');
         setLeadSinger('');
-        setKey('C');
-        setTempo('100');
+        setKey('');
+        setTempo('');
         setConductor('');
         setLeadKeyboardist('');
         setBassGuitarist('');
@@ -353,6 +363,7 @@ export function useMasterEditSongState({
         setIsHQOnly(false);
         setLyrics('');
         setSolfa('');
+        setConductorDocUrl('');
         setHistory('');
         setAudioUrls({ full: '', soprano: '', alto: '', tenor: '', bass: '' });
         setCustomParts([]);
@@ -503,12 +514,17 @@ export function useMasterEditSongState({
         drummer: drummer.trim(),
         audioFile: audioUrls.full || '',
         audioUrl: audioUrls.full || '',
-        audioUrls: { ...audioUrls, _customParts: customParts } as any,
+        audioUrls: {
+          ...audioUrls,
+          _customParts: customParts,
+          _conductorDocUrl: conductorDocUrl.trim(),
+        } as any,
         customParts,
         lyrics: editorTextToHtml(lyrics.trim()),
         solfas: editorTextToHtml(solfa.trim()),
         solfa: editorTextToHtml(solfa.trim()),
         conductorGuide: editorTextToHtml(solfa.trim()),
+        conductorDocUrl: conductorDocUrl.trim(),
         history: editorTextToHtml(history.trim()),
         coordinatorComment: editorTextToHtml(history.trim()),
         coordinatorNotes: editorTextToHtml(history.trim()),
@@ -655,6 +671,8 @@ export function useMasterEditSongState({
     setLyricsSelection,
     solfa,
     setSolfa,
+    conductorDocUrl,
+    setConductorDocUrl,
     history,
     setHistory,
     mediaTarget,
