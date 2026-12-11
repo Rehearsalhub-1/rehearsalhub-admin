@@ -49,15 +49,29 @@ const QUICK_TEMPLATES = [
   },
 ];
 
-export default function NotificationsScreen() {
+export default function NotificationsScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { adminUser } = useAuth();
   const { activeZone, isChurchMode, activeChurch } = useZoneContext();
   const { showAlert } = useAlert();
 
   const isHQ = adminUser?.isHQAdmin === true;
-  const [activeTab, setActiveTab] = useState<'compose' | 'history'>('compose');
-  const { sentHistory, loadingHistory, refreshingHistory, loadHistory, refreshHistory } = useNotifications();
+  const [activeTab, setActiveTab] = useState<'compose' | 'inbox' | 'history'>('compose');
+  const {
+    sentHistory,
+    loadingHistory,
+    refreshingHistory,
+    loadHistory,
+    refreshHistory,
+    inbox,
+    unreadInboxCount,
+    loadingInbox,
+    refreshingInbox,
+    loadInbox,
+    refreshInbox,
+    markInboxRead,
+    markAllInboxRead,
+  } = useNotifications();
 
   // Form State
   const [title, setTitle] = useState('');
@@ -70,8 +84,10 @@ export default function NotificationsScreen() {
   useEffect(() => {
     if (activeTab === 'history') {
       loadHistory();
+    } else if (activeTab === 'inbox') {
+      loadInbox();
     }
-  }, [activeTab, loadHistory]);
+  }, [activeTab, loadHistory, loadInbox]);
 
   const applyTemplate = (tpl: typeof QUICK_TEMPLATES[0]) => {
     setTitle(tpl.title);
@@ -158,12 +174,28 @@ export default function NotificationsScreen() {
         >
           <Ionicons
             name="paper-plane-outline"
-            size={16}
+            size={15}
             color={activeTab === 'compose' ? '#7c3aed' : '#64748b'}
-            style={{ marginRight: 6 }}
+            style={{ marginRight: 5 }}
           />
           <Text style={[styles.segmentBtnText, activeTab === 'compose' && styles.segmentBtnTextActive]}>
-            Compose Announcement
+            Compose
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.segmentBtn, activeTab === 'inbox' && styles.segmentBtnActive]}
+          onPress={() => setActiveTab('inbox')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="notifications-outline"
+            size={15}
+            color={activeTab === 'inbox' ? '#7c3aed' : '#64748b'}
+            style={{ marginRight: 5 }}
+          />
+          <Text style={[styles.segmentBtnText, activeTab === 'inbox' && styles.segmentBtnTextActive]}>
+            Alerts{unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}
           </Text>
         </TouchableOpacity>
 
@@ -174,12 +206,12 @@ export default function NotificationsScreen() {
         >
           <Ionicons
             name="time-outline"
-            size={16}
+            size={15}
             color={activeTab === 'history' ? '#7c3aed' : '#64748b'}
-            style={{ marginRight: 6 }}
+            style={{ marginRight: 5 }}
           />
           <Text style={[styles.segmentBtnText, activeTab === 'history' && styles.segmentBtnTextActive]}>
-            Sent History
+            Sent
           </Text>
         </TouchableOpacity>
       </View>
@@ -343,7 +375,84 @@ export default function NotificationsScreen() {
         </KeyboardAvoidingView>
       )}
 
-      {/* ─── TAB 2: SENT HISTORY ─────────────────────────────────────────── */}
+      {/* ─── TAB 2: ADMIN ALERTS INBOX ────────────────────────────────────── */}
+      {activeTab === 'inbox' && (
+        <View style={{ flex: 1 }}>
+          {unreadInboxCount > 0 && (
+            <View style={{ paddingHorizontal: 16, paddingBottom: 6, flexDirection: 'row', justifyContent: 'flex-end' }}>
+              <TouchableOpacity
+                onPress={markAllInboxRead}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 8 }}
+                activeOpacity={0.75}
+              >
+                <Ionicons name="checkmark-done" size={14} color="#7c3aed" />
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#7c3aed' }}>Mark all read</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          <FlatList
+            data={inbox}
+            keyExtractor={item => item.id}
+            contentContainerStyle={[styles.historyList, { paddingBottom: Math.max(insets.bottom, 20) + 24 }]}
+            refreshControl={<RefreshControl refreshing={refreshingInbox} onRefresh={refreshInbox} colors={['#7c3aed']} />}
+            ListEmptyComponent={
+              loadingInbox ? (
+                <View style={styles.emptyContainer}>
+                  <ActivityIndicator size="large" color="#7c3aed" />
+                </View>
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Ionicons name="notifications-off-outline" size={36} color="#cbd5e1" />
+                  <Text style={styles.emptyTitle}>No Admin Alerts</Text>
+                  <Text style={styles.emptySub}>New song submissions and updates for your scope will appear here.</Text>
+                </View>
+              )
+            }
+            renderItem={({ item }) => {
+              const isUnread = !item.isRead && !item.is_read;
+              const isSubmissionAlert =
+                item.category === 'song' ||
+                String(item.actionUrl || item.action_url || '').includes('submitted-songs');
+
+              return (
+                <TouchableOpacity
+                  style={[styles.historyCard, isUnread && { borderColor: '#c4b5fd', backgroundColor: '#faf5ff' }]}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (isUnread) markInboxRead(item.id);
+                    if (isSubmissionAlert && navigation?.navigate) {
+                      navigation.navigate('SubmittedSongs');
+                    }
+                  }}
+                >
+                  <View style={styles.historyCardHeader}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 6 }}>
+                      {isUnread && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#7c3aed' }} />}
+                      <Text style={styles.historyTitle} numberOfLines={1}>{item.title}</Text>
+                    </View>
+                    <Text style={styles.historyTime}>
+                      {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''}
+                    </Text>
+                  </View>
+                  <Text style={styles.historyBody}>{item.body || item.message}</Text>
+                  <View style={styles.historyMetaRow}>
+                    <View style={styles.historyTag}>
+                      <Text style={styles.historyTagText}>{(item.category || 'General').toUpperCase()}</Text>
+                    </View>
+                    {isSubmissionAlert && (
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: '#7c3aed' }}>
+                        Open Submissions →
+                      </Text>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
+      )}
+
+      {/* ─── TAB 3: SENT HISTORY ─────────────────────────────────────────── */}
       {activeTab === 'history' && (
         <FlatList
           data={sentHistory}

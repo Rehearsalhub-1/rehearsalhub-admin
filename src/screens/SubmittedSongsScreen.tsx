@@ -20,7 +20,7 @@ export const INITIAL_SUBMISSIONS: SongSubmission[] = [];
 export default function SubmittedSongsScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { showAlert } = useAlert();
-  const { songs, loading, refreshing, soundRef, refetch, approveSong, rejectSong, deleteSong, addMessage } = useSubmissions();
+  const { songs, loading, refreshing, soundRef, refetch, approveSong, rejectSong, markSeen, deleteSong, addMessage } = useSubmissions();
 
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,6 +44,14 @@ export default function SubmittedSongsScreen({ navigation }: any) {
       }
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function openSubmissionReview(item: SongSubmission) {
+    setSelectedSong(item);
+    setReviewModalVisible(true);
+    if (item.isUpdated || item.hasNewUserReply) {
+      markSeen(item.id);
+    }
+  }
 
   function handleApproveSong(song: SongSubmission) {
     showAlert('Approve Song', `Approve "${song.title}" for choir rehearsals?`, [
@@ -253,21 +261,33 @@ export default function SubmittedSongsScreen({ navigation }: any) {
           const hasAudio = Boolean(item.audioUrl || (item as any).rawData?.audioUrl);
           const isPlaying = playingSongId === item.id;
           const commentsCount = (item.conversation || []).length;
+          const isUpdated = Boolean(item.isUpdated);
+          const hasNewReply = Boolean(item.hasNewUserReply);
 
           if (viewMode === 'list') {
             return (
-              <TouchableOpacity style={styles.listRowCard} onPress={() => { setSelectedSong(item); setReviewModalVisible(true); }} activeOpacity={0.8}>
+              <TouchableOpacity style={styles.listRowCard} onPress={() => openSubmissionReview(item)} activeOpacity={0.8}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitleText} numberOfLines={1}>{item.title}</Text>
                   <Text style={styles.rowSubText} numberOfLines={1}>By {(item as any).writer || 'Unknown'} — {submitter.name}</Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  {isUpdated && (
+                    <View style={styles.updatedPill}>
+                      <Text style={styles.updatedPillText}>UPDATED</Text>
+                    </View>
+                  )}
+                  {hasNewReply && (
+                    <View style={styles.newReplyPill}>
+                      <Text style={styles.newReplyPillText}>NEW REPLY</Text>
+                    </View>
+                  )}
                   <View style={[styles.statusPill, isApproved && styles.statusPillApproved, isRejected && styles.statusPillRejected, isPending && styles.statusPillPending]}>
                     <Text style={[styles.statusPillText, isApproved && styles.statusPillTextApproved, isRejected && styles.statusPillTextRejected, isPending && styles.statusPillTextPending]}>
                       {isApproved ? 'Approved' : isRejected ? 'Rejected' : 'Pending'}
                     </Text>
                   </View>
-                  <TouchableOpacity style={styles.listChatBtn} onPress={() => { setSelectedSong(item); setReviewModalVisible(true); }} activeOpacity={0.7}>
+                  <TouchableOpacity style={styles.listChatBtn} onPress={() => openSubmissionReview(item)} activeOpacity={0.7}>
                     <Ionicons name="chatbubble-ellipses" size={14} color="#7c3aed" />
                     {commentsCount > 0 && <Text style={styles.listChatBtnCount}>{commentsCount}</Text>}
                   </TouchableOpacity>
@@ -285,13 +305,23 @@ export default function SubmittedSongsScreen({ navigation }: any) {
           }
 
           return (
-            <View style={styles.gridCard}>
+            <View style={[styles.gridCard, isUpdated && styles.gridCardUpdated]}>
               <View style={styles.cardHeader}>
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
                   <Text style={styles.cardWriter} numberOfLines={1}>By <Text style={styles.cardWriterBold}>{(item as any).writer || 'Unknown'}</Text></Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  {isUpdated && (
+                    <View style={styles.updatedPill}>
+                      <Text style={styles.updatedPillText}>UPDATED</Text>
+                    </View>
+                  )}
+                  {hasNewReply && (
+                    <View style={styles.newReplyPill}>
+                      <Text style={styles.newReplyPillText}>NEW REPLY</Text>
+                    </View>
+                  )}
                   <View style={[styles.statusPill, isApproved && styles.statusPillApproved, isRejected && styles.statusPillRejected, isPending && styles.statusPillPending]}>
                     <Text style={[styles.statusPillText, isApproved && styles.statusPillTextApproved, isRejected && styles.statusPillTextRejected, isPending && styles.statusPillTextPending]}>
                       {isApproved ? 'Approved' : isRejected ? 'Rejected' : 'Pending'}
@@ -307,6 +337,14 @@ export default function SubmittedSongsScreen({ navigation }: any) {
                   </TouchableOpacity>
                 </View>
               </View>
+              {isUpdated && Array.isArray(item.updatedFields) && item.updatedFields.length > 0 && (
+                <View style={styles.updatedInfoBanner}>
+                  <Ionicons name="sparkles" size={12} color="#ea580c" style={{ marginRight: 4 }} />
+                  <Text style={styles.updatedInfoText} numberOfLines={1}>
+                    Updated: {item.updatedFields.join(', ')}
+                  </Text>
+                </View>
+              )}
               <View style={styles.submitterRow}>
                 <Text style={styles.submitterNameText}>{submitter.name}</Text>
                 {submitter.date ? <Text style={styles.submitterDateText}>{submitter.date}</Text> : null}
@@ -329,7 +367,7 @@ export default function SubmittedSongsScreen({ navigation }: any) {
                   </TouchableOpacity>
                 ) : <Text style={styles.noAudioText}>No audio</Text>}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <TouchableOpacity style={styles.chatStudioBtn} onPress={() => { setSelectedSong(item); setReviewModalVisible(true); }} activeOpacity={0.8}>
+                  <TouchableOpacity style={styles.chatStudioBtn} onPress={() => openSubmissionReview(item)} activeOpacity={0.8}>
                     <Ionicons name="chatbubbles" size={13} color="#7c3aed" style={{ marginRight: 4 }} />
                     <Text style={styles.chatStudioBtnText}>Chat {commentsCount > 0 ? `(${commentsCount})` : ''}</Text>
                   </TouchableOpacity>
@@ -413,6 +451,13 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 12.5, color: '#0f172a' },
   listContent: { paddingHorizontal: 16, paddingTop: 10, gap: 10 },
   gridCard: { backgroundColor: '#ffffff', borderRadius: 14, padding: 13, borderWidth: 1, borderColor: '#f1f5f9', gap: 7 },
+  gridCardUpdated: { borderColor: '#fdba74', backgroundColor: '#fffdfb' },
+  updatedPill: { backgroundColor: '#ffedd5', borderWidth: 1, borderColor: '#fed7aa', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  updatedPillText: { fontSize: 9.5, fontWeight: '800', color: '#c2410c', letterSpacing: 0.3 },
+  newReplyPill: { backgroundColor: '#dbeafe', borderWidth: 1, borderColor: '#bfdbfe', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  newReplyPillText: { fontSize: 9.5, fontWeight: '800', color: '#1d4ed8', letterSpacing: 0.3 },
+  updatedInfoBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff7ed', borderWidth: 1, borderColor: '#fed7aa', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  updatedInfoText: { fontSize: 10.5, fontWeight: '600', color: '#c2410c', flex: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   cardTitle: { fontSize: 14, fontWeight: '800', color: '#0f172a' },
   cardWriter: { fontSize: 11, color: '#94a3b8', marginTop: 1 },

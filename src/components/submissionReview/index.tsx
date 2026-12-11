@@ -202,11 +202,21 @@ export default function SubmissionReviewModal({
                   {isApproved ? 'Approved' : isRejected ? 'Rejected' : 'Pending'}
                 </Text>
               </View>
+              {song.isUpdated ? (
+                <View style={{ backgroundColor: '#ffedd5', paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 6, borderWidth: 1, borderColor: '#fed7aa' }}>
+                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#c2410c' }}>Updated</Text>
+                </View>
+              ) : null}
             </View>
 
             <Text style={styles.headerSubtitle} numberOfLines={1}>
               By {song.writer || song.artist || 'Unknown'} • Submitted by {submitter.name}
             </Text>
+            {song.isUpdated && Array.isArray(song.updatedFields) && song.updatedFields.length > 0 ? (
+              <Text style={{ fontSize: 10.5, fontWeight: '700', color: '#ea580c', marginTop: 2 }} numberOfLines={1}>
+                Singer updated: {song.updatedFields.join(', ')}
+              </Text>
+            ) : null}
           </View>
         </View>
 

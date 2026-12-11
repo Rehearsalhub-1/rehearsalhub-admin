@@ -28,6 +28,14 @@ export interface SongSubmission {
   notes?: string;
   rejectNotes?: string;
   status: 'pending' | 'approved' | 'rejected' | string;
+  isUpdated?: boolean;
+  updatedAfterApproval?: boolean;
+  updatedFields?: string[];
+  lastUpdatedByUserAt?: string | null;
+  hasNewUserReply?: boolean;
+  adminSeen?: boolean;
+  lastActionAt?: string;
+  updatedAt?: string;
   zoneId?: string;
   zoneName?: string;
   submittedBy?: any;

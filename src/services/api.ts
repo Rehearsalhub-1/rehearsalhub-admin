@@ -161,9 +161,11 @@ export const api = {
     updateStatus: (id: string, status: string) =>
       apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}`, { status }),
     approve: (id: string) =>
-      apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}`, { status: 'approved' }),
+      apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}/approve`, {}),
     reject: (id: string, reason?: string) =>
-      apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}`, { status: 'rejected', rejectNotes: reason }),
+      apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}/reject`, { notes: reason, reason }),
+    markSeen: (id: string) =>
+      apiClient.patch<{ success: boolean; data?: any }>(`/submitted-songs/${id}`, { adminSeen: true }),
     reply: (id: string, message: string, senderName?: string, replyTo?: any) =>
       apiClient.post<{ success: boolean; data?: any }>(`/submitted-songs/${id}/reply`, { message, senderName, replyTo }),
     delete: (id: string) =>
